@@ -1,4 +1,4 @@
-# QR Saathi
+# EzeeQR
 
 *Powered by Akruthi India*
 

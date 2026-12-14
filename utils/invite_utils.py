@@ -162,7 +162,7 @@ def build_ics(invitation, page_url: str = "") -> str:
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//QR Saathi//Invitation//EN",
+        "PRODID:-//EzeeQR//Invitation//EN",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
     ]

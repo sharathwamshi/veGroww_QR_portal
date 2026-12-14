@@ -1,5 +1,5 @@
 """
-Configuration for QR Saathi (powered by Akruthi India).
+Configuration for EzeeQR (powered by Akruthi India).
 
 Every value is driven by environment variables, which are loaded from a
 `.env` file sitting next to this module (see `.env.example`). Real
@@ -145,5 +145,5 @@ class Config:
     # Fixed product branding. Deliberately NOT read from .env, so an old
     # APP_NAME / APP_TAGLINE line left in a .env file can't bring back a
     # previous name anywhere in the app.
-    APP_NAME = "QR Saathi"
+    APP_NAME = "EzeeQR"
     APP_TAGLINE = "Powered by Akruthi India"

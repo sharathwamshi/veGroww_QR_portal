@@ -1,5 +1,5 @@
 -- =====================================================================
--- QR Saathi (powered by Akruthi India) - MySQL schema (import-ready)
+-- EzeeQR (powered by Akruthi India) - MySQL schema (import-ready)
 --
 -- Import via CLI:
 --     mysql -u root -p < schema.sql

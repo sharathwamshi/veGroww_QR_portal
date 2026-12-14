@@ -1,5 +1,5 @@
 -- =====================================================================
--- QR Saathi (powered by Akruthi India) - Migration 001: multi-user accounts
+-- EzeeQR (powered by Akruthi India) - Migration 001: multi-user accounts
 -- ---------------------------------------------------------------------
 -- WHAT IT DOES (additive only):
 --   * creates 5 NEW tables: users, user_permissions, default_permissions,

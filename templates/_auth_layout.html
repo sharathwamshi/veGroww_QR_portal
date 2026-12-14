@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
 </head>
 <body>
   <div class="login-wrap">
     <div class="login-visual">
-      <a href="{{ url_for('dashboard.home') }}" class="logo-mark" aria-label="Home" style="text-decoration:none;">QS</a>
+      <a href="{{ url_for('dashboard.home') }}" class="auth-logo" aria-label="{{ app_name }} home"><img src="{{ url_for('static', filename='img/ezeeqr-logo-light.png') }}" alt="{{ app_name }}"></a>
       <h1>Every QR code your business needs, in one place</h1>
       <p>
         Create ID cards, digital business cards, event invitations and QR codes for links,

@@ -3,26 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ app_name }} &mdash; ID cards, vCards, invitations &amp; QR codes in one place</title>
-  <meta name="description" content="Create employee ID cards, digital business cards, event invitations and QR codes for links, images and UPI payments — privately, in your own account.">
+  <title>{{ app_name }} &mdash; Invitations guests save to their calendar</title>
+  <meta name="description" content="Don't just invite them. Remind them. Guests scan your invitation QR, save the event to their phone's calendar in one tap and get a reminder the day before.">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
 </head>
 <body class="lp-body">
 
+{#
+  Facts quoted on this page come from the running app (routes/dashboard.py):
+  signup_mode, occasion_count, invite_on, invite_quota, invite_monthly.
+#}
 {% set can_signup = signup_mode != 'closed' %}
-{% set signup_label = 'Request an account' if signup_mode == 'approval' else 'Create free account' %}
+{% set is_open = signup_mode == 'open' %}
+
+{% macro signup_note() -%}
+  {%- if is_open -%}No card needed &middot; Edits update on the same QR
+  {%- elif signup_mode == 'approval' -%}No card needed &middot; New accounts are approved by our team, usually quickly
+  {%- else -%}Accounts are created by the administrator &middot; Already have one? Log in
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro limit_text() -%}
+  {%- if invite_quota is none -%}as many invitations as you need
+  {%- else -%}up to {{ invite_quota }} invitation{{ 's' if invite_quota != 1 }}{{ ' a month' if invite_monthly }}
+  {%- endif -%}
+{%- endmacro %}
 
 {# ======================= Top bar ======================= #}
 <header class="lp-nav">
   <div class="lp-wrap lp-nav-inner">
     <a href="{{ url_for('dashboard.home') }}" class="lp-brand">
-      <span class="lp-logo">QS</span>
-      <span class="lp-brand-name">{{ app_name }}</span>
+      <img src="{{ url_for('static', filename='img/ezeeqr-logo.png') }}" alt="{{ app_name }}" class="lp-brand-logo">
     </a>
     <nav class="lp-links" aria-label="Page sections">
-      <a href="#tools">Tools</a>
       <a href="#how">How it works</a>
-      <a href="#private">Privacy</a>
+      <a href="#benefits">Benefits</a>
+      <a href="#who">Who it's for</a>
       <a href="#faq">FAQ</a>
     </nav>
     <div class="lp-nav-actions">
@@ -44,174 +62,233 @@
 
   <div class="lp-wrap lp-hero-grid">
     <div class="lp-hero-copy">
-      <span class="lp-eyebrow">Six QR tools &middot; one private account</span>
-      <h1>Make every card, invite and QR code your business needs &mdash; <span class="lp-grad-text">in minutes</span>.</h1>
+      <span class="lp-eyebrow">QR invitations with calendar reminders</span>
+      <h1>Don&rsquo;t just invite them. <span class="lp-grad-text">Remind them.</span></h1>
       <p class="lp-lead">
-        {{ app_name }} turns your details into ready-to-share pages and printable QR codes:
-        employee ID cards, digital business cards, event invitations, and codes for any website,
-        image or UPI payment. Everything you create stays in your own account.
+        Your {{ app_name }} invitation lets guests save the event to their phone&rsquo;s calendar
+        in one tap and get a reminder before it starts. No app to download and no follow-up calls.
       </p>
 
       <div class="lp-cta-row">
         {% if can_signup %}
-        <a href="{{ url_for('auth.signup') }}" class="lp-btn lp-btn-primary lp-btn-lg">{{ signup_label }} &rarr;</a>
+        <a href="{{ url_for('auth.signup') }}" class="lp-btn lp-btn-primary lp-btn-lg">Create my invitation free &rarr;</a>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="lp-btn lp-btn-primary lp-btn-lg">Log in to create an invitation &rarr;</a>
         {% endif %}
-        <a href="{{ url_for('auth.login') }}" class="lp-btn lp-btn-light lp-btn-lg">I already have an account</a>
+        <a href="#how" class="lp-btn lp-btn-light lp-btn-lg">See how guests scan it</a>
       </div>
-      <p class="lp-cta-note">
-        {% if signup_mode == 'approval' %}New accounts are reviewed by an administrator &mdash; you'll be able to sign in once approved.
-        {% elif signup_mode == 'open' %}Sign up takes a minute. No card details needed.
-        {% else %}New accounts are created by the administrator. Already have one? Log in above.{% endif %}
-      </p>
+      <p class="lp-cta-note">{{ signup_note() }}</p>
     </div>
 
-    {# Illustrative collage of what the portal produces #}
-    <div class="lp-hero-art" aria-hidden="true">
-      <div class="lp-art-card lp-art-id">
-        <div class="lp-art-id-head"><span class="lp-art-logo"></span><span class="lp-line w60 light"></span></div>
-        <div class="lp-art-avatar">PN</div>
-        <div class="lp-art-name">Priya Nair</div>
-        <div class="lp-art-pill">EMP. CODE: AK-014</div>
-        <div class="lp-art-id-foot">
-          <span><span class="lp-line w70"></span><span class="lp-line w50"></span></span>
-          <span class="lp-art-qr">{% include "_lp_qr.svg" %}</span>
+    {# What a guest sees after scanning: the invitation page plus three confirmations #}
+    <div class="lp-phone-stage" aria-hidden="true">
+      <div class="lp-phone">
+        <div class="lp-phone-notch"></div>
+        <div class="lp-phone-screen">
+          <div class="lp-iv-hero">
+            <div class="lp-iv-orn">&#10086;</div>
+            <div class="lp-iv-kicker">Wedding Invitation</div>
+            <div class="lp-iv-names">Priya <span>&amp;</span> Arun</div>
+            <div class="lp-iv-date"><b>12</b> DEC &middot; 11:00 AM</div>
+          </div>
+          <div class="lp-iv-body">
+            <div class="lp-iv-venue">
+              <span class="lp-iv-pin">&#9679;</span>
+              <span><b>Sri Krishna Convention Hall</b><small>Jayanagar, Bengaluru</small></span>
+            </div>
+            <div class="lp-iv-btn lp-iv-btn-primary">Add to calendar</div>
+            <div class="lp-iv-btn">Open in Maps</div>
+          </div>
         </div>
       </div>
-
-      <div class="lp-art-card lp-art-vcard">
-        <div class="lp-art-vbanner"></div>
-        <div class="lp-art-vavatar">AR</div>
-        <div class="lp-art-vname">Arun Rao</div>
-        <div class="lp-art-vrole">Sales lead &middot; Rao Studio</div>
-        <div class="lp-art-vbtn">+ Add contact</div>
-        <div class="lp-art-vrow"><span class="dot teal"></span><span class="lp-line w70"></span></div>
-        <div class="lp-art-vrow"><span class="dot sky"></span><span class="lp-line w50"></span></div>
-      </div>
-
-      <div class="lp-art-card lp-art-invite">
-        <div class="lp-art-iv-orn">&#10086;</div>
-        <div class="lp-art-iv-title">Wedding Invitation</div>
-        <div class="lp-art-iv-names">Priya &amp; Arun</div>
-        <div class="lp-art-iv-date"><b>12</b> DEC</div>
-      </div>
-
-      <div class="lp-toast lp-toast-1"><span class="ok">&#10003;</span> Contact saved to phone</div>
-      <div class="lp-toast lp-toast-2"><span class="ok">&#10003;</span> Added to calendar</div>
-      <div class="lp-toast lp-toast-3"><span class="upi">&#8377;</span> UPI payment ready</div>
+      <div class="lp-tick lp-tick-1"><span class="ok">&#10003;</span> Saved to calendar</div>
+      <div class="lp-tick lp-tick-2"><span class="ok">&#10003;</span> Reminder set &middot; 1 day before</div>
+      <div class="lp-tick lp-tick-3"><span class="ok">&#10003;</span> Directions ready</div>
     </div>
   </div>
 
   <div class="lp-wrap">
     <ul class="lp-proof">
-      <li><strong>6</strong><span>tools in one portal</span></li>
-      <li><strong>1 scan</strong><span>to open, save or pay</span></li>
-      <li><strong>100%</strong><span>private to your account</span></li>
-      <li><strong>Print-ready</strong><span>PNG cards &amp; QR codes</span></li>
+      <li><strong>3 taps</strong><span>from scan to saved</span></li>
+      <li><strong>1 day</strong><span>reminder before each session</span></li>
+      <li><strong>{{ occasion_count }}</strong><span>occasions to choose from</span></li>
+      <li><strong>0 apps</strong><span>for guests to install</span></li>
     </ul>
   </div>
 </section>
 
-{# ======================= Tools ======================= #}
-<section class="lp-section" id="tools">
+{# ======================= The problem ======================= #}
+<section class="lp-section" id="problem">
   <div class="lp-wrap">
     <div class="lp-section-head">
-      <span class="lp-kicker">What you can make</span>
-      <h2>Six tools, one simple workflow</h2>
-      <p>Pick a tool, fill in a short form, and get a shareable link plus a QR code you can download, copy or print.</p>
+      <span class="lp-kicker">The problem</span>
+      <h2>A beautiful invitation is easy to forget</h2>
+      <p>Your guests love you. They also have 40 unread chats, a full inbox, and a busy week.</p>
     </div>
+    <div class="lp-pains">
+      <div class="lp-pain"><span class="lp-pain-icon">&#128172;</span><p>The invite gets buried under newer messages.</p></div>
+      <div class="lp-pain"><span class="lp-pain-icon">&#129504;</span><p>The date is noted &ldquo;mentally&rdquo; and then forgotten.</p></div>
+      <div class="lp-pain"><span class="lp-pain-icon">&#128444;</span><p>The venue details are somewhere in a screenshot.</p></div>
+      <div class="lp-pain"><span class="lp-pain-icon">&#128222;</span><p>Last-minute &ldquo;what time was it again?&rdquo; calls fill your phone.</p></div>
+    </div>
+    <p class="lp-punch">It isn&rsquo;t that people don&rsquo;t care. <span>Nobody reminded them at the right moment.</span></p>
+  </div>
+</section>
 
+{# ======================= How it works (guest view) ======================= #}
+<section class="lp-section lp-section-tint" id="how">
+  <div class="lp-wrap">
+    <div class="lp-section-head">
+      <span class="lp-kicker">The solution &middot; how guests use it</span>
+      <h2>From scan to save in 3 taps</h2>
+    </div>
+    <ol class="lp-steps lp-steps-3">
+      <li>
+        <span class="lp-step-n">1</span>
+        <h3>Guest scans your QR</h3>
+        <p>Your invitation opens instantly in their browser, with no app to download.</p>
+      </li>
+      <li>
+        <span class="lp-step-n">2</span>
+        <h3>Taps &ldquo;Add to calendar&rdquo;</h3>
+        <p>Date, time, venue and details are filled in automatically, on iPhone and Android alike.</p>
+      </li>
+      <li>
+        <span class="lp-step-n">3</span>
+        <h3>Gets reminded on time</h3>
+        <p>A calendar reminder arrives one day before the event, so your guest arrives on time.</p>
+      </li>
+    </ol>
+    <p class="lp-bonus"><span>Bonus</span> One more tap opens directions in their own maps app.</p>
+  </div>
+</section>
+
+{# ======================= Why hosts love it ======================= #}
+<section class="lp-section" id="benefits">
+  <div class="lp-wrap">
+    <div class="lp-section-head">
+      <span class="lp-kicker">Key advantages</span>
+      <h2>Why hosts love it</h2>
+    </div>
     <div class="lp-tools">
-      {% set tools = [
-        ('indigo', 'ID Card Generator', 'Issue professional employee ID cards in bulk.',
-          ['Import staff from Excel or CSV', 'Company logo, address & signature on every card', 'A QR on each card that opens a live verification page'],
-          '<path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0M15 9h3M15 13h3"/>'),
-        ('teal', 'Digital vCards', 'A business card that lives on a phone.',
-          ['Phones, emails, websites & social profiles', 'One tap saves you straight into their contacts', 'Your colours, photo and company details'],
-          '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
-        ('rose', 'Invitations', 'Event cards guests actually act on.',
-          ['24 occasions — weddings, naming, housewarming, launches…', 'Guests add it to their calendar in one tap', 'Directions open in their own maps app'],
+      {% set advantages = [
+        ('indigo', 'On-time reminders', "The event lives in your guest's own calendar, which they already check every day. The reminder comes from their phone, not from a message they might miss.",
+          '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3"/>'),
+        ('teal', 'One-tap calendar save', 'No typing, no copying dates, no mistakes. Everything is filled in correctly, for Apple Calendar, Google Calendar and Outlook.',
           '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/><path d="m9.5 15.5 2 2 3.5-3.5"/>'),
-        ('sky', 'URL QR', 'A clean QR code for any web address.',
-          ['Menus, forms, catalogues, websites', 'Codes open your link directly — no middleman', 'Edit the name any time'],
-          '<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/>'),
-        ('amber', 'Image QR', 'Turn any picture into a scannable code.',
-          ['Posters, product photos, banners, notices', 'Scanning opens the image instantly', 'Download or copy the QR in one click'],
-          '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>'),
-        ('green', 'UPI Payment QR', 'Get paid from any UPI app.',
-          ['Works with GPay, PhonePe, Paytm, BHIM…', 'Optional fixed amount and payment note', 'Standard UPI format — nothing in between'],
-          '<path d="M6 4h12M6 9h12M14 20 6 9M6 9h3a5 5 0 0 0 0-5"/>'),
+        ('rose', 'Better attendance', 'Weddings, naming ceremonies, housewarmings, birthdays and launches: a guest who has the event saved is far more likely to show up.',
+          '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'),
+        ('amber', 'Stronger relationships', 'Showing up matters most to the people you care about. Guests feel remembered and hosts feel respected.',
+          '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>'),
+        ('sky', 'Change the plan, not the QR', 'Venue changed? Time shifted? Edit your invitation and the same QR shows the latest details. No reprinting and no re-sending.',
+          '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>'),
+        ('green', 'Private where it should be', 'Only you can edit your invitations. The invitation page is public only to people who scan the QR.',
+          '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
       ] %}
-      {% for color, title, lead, points, icon in tools %}
+      {% for color, title, text, icon in advantages %}
       <article class="lp-tool lp-c-{{ color }}">
         <span class="lp-tool-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{{ icon|safe }}</svg>
         </span>
         <h3>{{ title }}</h3>
-        <p>{{ lead }}</p>
-        <ul>
-          {% for point in points %}<li>{{ point }}</li>{% endfor %}
-        </ul>
+        <p>{{ text }}</p>
       </article>
       {% endfor %}
     </div>
   </div>
 </section>
 
-{# ======================= How it works ======================= #}
-<section class="lp-section lp-section-tint" id="how">
+{# ======================= Everything else ======================= #}
+<section class="lp-section lp-section-tint" id="features">
   <div class="lp-wrap">
     <div class="lp-section-head">
-      <span class="lp-kicker">How it works</span>
-      <h2>From sign-up to scan in four steps</h2>
+      <span class="lp-kicker">Regular benefits</span>
+      <h2>Everything else in your invitation, too</h2>
     </div>
-    <ol class="lp-steps">
-      <li>
-        <span class="lp-step-n">1</span>
-        <h3>{{ 'Request an account' if signup_mode == 'approval' else 'Create your account' }}</h3>
-        <p>{% if can_signup %}Sign up with your name, email and a password.{% else %}Your administrator creates your account and shares your sign-in.{% endif %}
-          {% if signup_mode == 'approval' %}An administrator approves it, usually quickly.{% endif %}</p>
-      </li>
-      <li>
-        <span class="lp-step-n">2</span>
-        <h3>Pick a tool</h3>
-        <p>Your dashboard shows the tools switched on for your account and how many of each you can create.</p>
-      </li>
-      <li>
-        <span class="lp-step-n">3</span>
-        <h3>Fill in the details</h3>
-        <p>Short, guided forms. Add a photo, logo or colours if you like &mdash; everything else is optional.</p>
-      </li>
-      <li>
-        <span class="lp-step-n">4</span>
-        <h3>Share, print or scan</h3>
-        <p>Download the QR as a PNG, copy the link, or print ID cards. Edits go live on the same link.</p>
-      </li>
-    </ol>
+    <div class="lp-feature-grid">
+      {% set features = [
+        (occasion_count ~ ' occasions', 'Weddings, naming ceremonies, housewarmings, launches and more'),
+        ('Directions in one tap', 'Guests open the venue in their own maps app'),
+        ('One QR, many uses', 'Print on cards, add to WhatsApp, put on posters'),
+        ('Live edits', 'Update details any time on the same link'),
+        ('Print-ready PNG QR', 'Download the PNG, or copy the QR image or link, in one click'),
+        ('Your own account', 'Manage all your invites in one place'),
+        ('Free to start', ('Sign up in a minute, with no card details' if is_open else 'Free account, with no card details')),
+      ] %}
+      {% for title, text in features %}
+      <div class="lp-feature"><b>{{ title }}</b><span>{{ text }}</span></div>
+      {% endfor %}
+    </div>
   </div>
 </section>
 
-{# ======================= Privacy & control ======================= #}
-<section class="lp-section" id="private">
-  <div class="lp-wrap lp-split">
-    <div class="lp-split-card lp-split-user">
-      <span class="lp-kicker">For you</span>
-      <h2>Your work stays yours</h2>
-      <ul class="lp-checks">
-        <li><b>Private by default.</b> Only you can see, edit or delete what you create &mdash; other users can't, even with a link to your editor.</li>
-        <li><b>Public only where it should be.</b> The page a QR opens (your vCard, invite or verification page) is public, because that's what it's for.</li>
-        <li><b>Always know your allowance.</b> Every tool shows how many you've used and what's left.</li>
-        <li><b>Self-hosted.</b> Photos, logos and generated files are stored on the organisation's own server.</li>
-      </ul>
+{# ======================= Before / after ======================= #}
+<section class="lp-section" id="compare">
+  <div class="lp-wrap">
+    <div class="lp-section-head">
+      <span class="lp-kicker">Before and after</span>
+      <h2>What changes for you and your guests</h2>
     </div>
-    <div class="lp-split-card lp-split-admin">
-      <span class="lp-kicker">For administrators</span>
-      <h2>Full control over access</h2>
-      <ul class="lp-checks">
-        <li><b>Approve who joins</b> &mdash; or open sign-ups to everyone, or close them.</li>
-        <li><b>Switch tools on or off</b> for each person.</li>
-        <li><b>Set limits</b> per tool and overall, counted in total or per month.</li>
-        <li><b>Defaults for new users</b>, so every new account starts with the right setup.</li>
-      </ul>
+    <div class="lp-compare" role="table" aria-label="Without and with {{ app_name }} reminders">
+      <div class="lp-compare-row lp-compare-head" role="row">
+        <span role="columnheader">Without {{ app_name }} reminders</span>
+        <span role="columnheader">With {{ app_name }} reminders</span>
+      </div>
+      {% for before, after in [
+        ('Invite lost in the chat', "Event saved in the guest's calendar"),
+        ('"What time was it again?" calls', 'Details always one tap away'),
+        ('Guests arrive late or forget', 'Guests get a timely nudge'),
+        ('Reprint cards if plans change', 'Edit once and the same QR updates'),
+        ('Hosts stress and follow up', 'Hosts relax and celebrate'),
+      ] %}
+      <div class="lp-compare-row" role="row">
+        <span class="lp-before" role="cell">{{ before }}</span>
+        <span class="lp-after" role="cell">{{ after }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ======================= Who it's for ======================= #}
+<section class="lp-section lp-section-tint" id="who">
+  <div class="lp-wrap">
+    <div class="lp-section-head">
+      <span class="lp-kicker">Who it&rsquo;s for</span>
+      <h2>Made for every kind of gathering</h2>
+    </div>
+    <div class="lp-audience">
+      <div class="lp-aud lp-c-rose"><h3>Families</h3><p>Weddings, engagements, baby showers, naming ceremonies, housewarmings</p></div>
+      <div class="lp-aud lp-c-amber"><h3>Event hosts</h3><p>Birthdays, anniversaries, community functions</p></div>
+      <div class="lp-aud lp-c-indigo"><h3>Businesses</h3><p>Product launches, store openings, customer events, PR invitees</p></div>
+      <div class="lp-aud lp-c-teal"><h3>Organisers</h3><p>Workshops, meetups, school and society events</p></div>
+    </div>
+  </div>
+</section>
+
+{# ======================= Why you need it ======================= #}
+<section class="lp-why">
+  <div class="lp-wrap lp-why-inner">
+    <span class="lp-kicker">Why you need it</span>
+    <h2>Because people remember who showed up</h2>
+    <p>The best part of any celebration is the faces in the room. A small reminder helps your favourite people be there, on time and ready to celebrate with you.</p>
+  </div>
+</section>
+
+{# ======================= More in your account ======================= #}
+<section class="lp-section lp-section-slim" id="more">
+  <div class="lp-wrap">
+    <div class="lp-section-head">
+      <span class="lp-kicker">Also in your account</span>
+      <h2>More QR tools, same simple workflow</h2>
+      <p>Depending on how your account is set up, you can also make:</p>
+    </div>
+    <div class="lp-more">
+      <span class="lp-more-chip lp-c-indigo">&#127915; Employee ID cards</span>
+      <span class="lp-more-chip lp-c-teal">&#128100; Digital vCards</span>
+      <span class="lp-more-chip lp-c-sky">&#128279; Website QR codes</span>
+      <span class="lp-more-chip lp-c-amber">&#128247; Image QR codes</span>
+      <span class="lp-more-chip lp-c-green">&#8377; UPI payment QR</span>
     </div>
   </div>
 </section>
@@ -220,29 +297,41 @@
 <section class="lp-section lp-section-tint" id="faq">
   <div class="lp-wrap lp-faq-wrap">
     <div class="lp-section-head">
-      <span class="lp-kicker">Questions</span>
+      <span class="lp-kicker">FAQs</span>
       <h2>Good to know</h2>
     </div>
     <div class="lp-faq">
       <details>
-        <summary>Can other people see the QR codes I create?</summary>
-        <p>No. Your lists, editors and downloads are visible only to you. The only public part is the page a QR code opens &mdash; for example your vCard or invitation &mdash; so the people who scan it can see it.</p>
+        <summary>Do guests need to install an app?</summary>
+        <p>No. They scan the QR and the invitation opens in their browser.</p>
       </details>
       <details>
-        <summary>What happens when I reach my limit?</summary>
-        <p>The portal tells you clearly and stops new items in that tool. Depending on how your account is set up, deleting something frees a slot, or your allowance resets at the start of the next month. Your administrator can raise it.</p>
+        <summary>Which calendars does it work with?</summary>
+        <p>Apple Calendar on iPhone, Google Calendar and Outlook. Guests tap &ldquo;Add to calendar&rdquo;; there is also an &ldquo;Add to Google Calendar&rdquo; link for each session.</p>
       </details>
       <details>
-        <summary>If I edit a vCard or invitation, do I need to reprint the QR?</summary>
-        <p>No. The QR points at your page's link, which never changes, so edits appear on the same code straight away.</p>
+        <summary>When does the reminder arrive?</summary>
+        <p>One day before each session when guests use &ldquo;Add to calendar&rdquo;. If they use the Google Calendar link instead, Google applies their own default notification.</p>
       </details>
       <details>
-        <summary>Do UPI codes work with every payment app?</summary>
-        <p>Yes. They use the standard UPI format, so GPay, PhonePe, Paytm, BHIM and bank apps can read them directly.</p>
+        <summary>What if I change the date or venue?</summary>
+        <p>Edit the invitation. The QR stays the same and shows the latest details. Guests who already saved the event won&rsquo;t see the change in their calendar automatically, so let them know and ask them to tap &ldquo;Add to calendar&rdquo; again.</p>
       </details>
       <details>
-        <summary>I forgot my password. What do I do?</summary>
-        <p>Ask your administrator &mdash; they can set a new one for you from the Users screen. You can then change it yourself from My account.</p>
+        <summary>Do I need to reprint the QR after editing?</summary>
+        <p>No. The QR points to a link that never changes.</p>
+      </details>
+      <details>
+        <summary>Can anyone see my invitations?</summary>
+        <p>Only you can edit them. The page a QR opens is public to people who scan it, because that&rsquo;s what it&rsquo;s for.</p>
+      </details>
+      <details>
+        <summary>Is it free?</summary>
+        <p>
+          {%- if can_signup %}You can create a free account with no card details.{% else %}Accounts are created by the administrator.{% endif %}
+          {% if invite_on %}New accounts can create {{ limit_text() }}.{% if invite_quota is not none %} Contact us if you need more.{% endif %}{% endif %}
+          {% if signup_mode == 'approval' %}New accounts are approved by our team before first use.{% endif %}
+        </p>
       </details>
     </div>
   </div>
@@ -252,14 +341,14 @@
 <section class="lp-final">
   <div class="lp-wrap lp-final-inner">
     <div>
-      <h2>Ready to make your first QR code?</h2>
-      <p>{% if can_signup %}{{ signup_label }} or sign in to pick up where you left off.{% else %}Sign in to pick up where you left off.{% endif %}</p>
+      <h2>Your next celebration deserves a full house.</h2>
+      <p>Create an invitation your guests will actually remember.</p>
     </div>
     <div class="lp-cta-row">
       {% if can_signup %}
-      <a href="{{ url_for('auth.signup') }}" class="lp-btn lp-btn-white lp-btn-lg">Sign up</a>
+      <a href="{{ url_for('auth.signup') }}" class="lp-btn lp-btn-white lp-btn-lg">Create free account</a>
       {% endif %}
-      <a href="{{ url_for('auth.login') }}" class="lp-btn lp-btn-outline-white lp-btn-lg">Log in</a>
+      <a href="{{ url_for('auth.login') }}" class="lp-btn lp-btn-outline-white lp-btn-lg">Log in now</a>
     </div>
   </div>
 </section>
@@ -268,7 +357,7 @@
 
 <footer class="lp-footer">
   <div class="lp-wrap lp-footer-inner">
-    <span class="lp-brand"><span class="lp-logo sm">QS</span> {{ app_name }}</span>
+    <span class="lp-brand"><img src="{{ url_for('static', filename='img/ezeeqr-logo-light.png') }}" alt="{{ app_name }}" class="lp-brand-logo sm"></span>
     <span>{{ app_tagline }}</span>
     <span class="lp-footer-links">
       <a href="{{ url_for('auth.login') }}">Log in</a>

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
 </head>
 <body>
   <div class="app-shell {{ 'readonly-mode' if module_readonly }}">
@@ -14,7 +16,7 @@
       <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
       </button>
-      <a class="mobile-brand" href="{{ url_for('dashboard.home') }}">{{ app_name }}</a>
+      <a class="mobile-brand" href="{{ url_for('dashboard.home') }}"><img src="{{ url_for('static', filename='img/ezeeqr-logo-light.png') }}" alt="{{ app_name }}" class="mobile-logo"></a>
       {% if current_user %}
       <a class="mobile-avatar" href="{{ url_for('account.home') }}" aria-label="My account">
         <span class="avatar sm {{ 'is-admin' if current_user.is_admin }}">{{ current_user.initials }}</span>
@@ -25,8 +27,9 @@
 
     <aside class="sidebar" id="sidebar">
       <div class="brand">
+        <a href="{{ url_for('dashboard.home') }}" class="brand-mark" aria-label="{{ app_name }} home"><img src="{{ url_for('static', filename='img/favicon.png') }}" alt=""></a>
         <div class="brand-text">
-          <div class="brand-name">{{ app_name }}</div>
+          <a href="{{ url_for('dashboard.home') }}" class="brand-name"><img src="{{ url_for('static', filename='img/ezeeqr-logo-light.png') }}" alt="{{ app_name }}" class="brand-logo"></a>
           <div class="brand-tag">{{ app_tagline }}</div>
         </div>
         <button type="button" class="drawer-close" data-drawer-close aria-label="Close menu">&times;</button>

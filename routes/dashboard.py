@@ -7,14 +7,31 @@ from utils.modules import MODULES
 dashboard_bp = Blueprint("dashboard", __name__)
 
 
+def _landing_facts():
+    """
+    Numbers the landing page quotes, read from the live app so the copy can
+    never drift from what new accounts actually get.
+    """
+    from utils.access import default_limit_period, default_permission_map, signup_mode
+    from utils.event_types import EVENT_TYPES
+
+    invite_on, invite_quota = default_permission_map().get("invitation", (True, None))
+    return {
+        "signup_mode": signup_mode(),
+        "occasion_count": len(EVENT_TYPES),
+        "invite_on": invite_on,
+        "invite_quota": invite_quota,          # None = unlimited
+        "invite_monthly": default_limit_period() == "monthly",
+    }
+
+
 @dashboard_bp.route("/")
 def home():
     user = g.user
     if user is None:
         # Signed-out visitors get the public landing page; everyone else
         # goes straight to their own dashboard.
-        from utils.access import signup_mode
-        return render_template("landing.html", signup_mode=signup_mode())
+        return render_template("landing.html", **_landing_facts())
     tiles = []
     for key, meta in MODULES.items():
         enabled = has_module(user, key)
